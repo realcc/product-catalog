@@ -1,0 +1,419 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Products</title>
+    <style>
+        :root {
+            --primary: #2563eb;
+            --primary-hover: #1d4ed8;
+            --danger: #dc2626;
+            --danger-hover: #b91c1c;
+            --gray: #6b7280;
+            --gray-hover: #4b5563;
+            --bg: #f9fafb;
+            --card: #ffffff;
+            --border: #e5e7eb;
+            --text: #111827;
+            --text-muted: #6b7280;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            line-height: 1.5;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 2rem 1rem;
+        }
+
+        h1 {
+            font-size: 1.75rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .form-section {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 1.25rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .form-section h2 {
+            font-size: 1.1rem;
+            margin-bottom: 1rem;
+        }
+
+        .form-row {
+            display: flex;
+            gap: 0.75rem;
+            align-items: flex-end;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            flex: 1;
+        }
+
+        .form-group label {
+            font-size: 0.85rem;
+            font-weight: 500;
+            margin-bottom: 0.25rem;
+            color: var(--text-muted);
+        }
+
+        input {
+            padding: 0.5rem 0.75rem;
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            font-size: 0.95rem;
+            outline: none;
+            transition: border-color 0.15s;
+        }
+
+        input:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+        }
+
+        .btn {
+            padding: 0.5rem 1rem;
+            border: none;
+            border-radius: 6px;
+            font-size: 0.9rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: background-color 0.15s;
+            white-space: nowrap;
+        }
+
+        .btn-primary { background: var(--primary); color: #fff; }
+        .btn-primary:hover { background: var(--primary-hover); }
+        .btn-danger { background: var(--danger); color: #fff; }
+        .btn-danger:hover { background: var(--danger-hover); }
+        .btn-cancel { background: var(--gray); color: #fff; }
+        .btn-cancel:hover { background: var(--gray-hover); }
+        .btn-sm { padding: 0.3rem 0.65rem; font-size: 0.8rem; }
+
+        .errors {
+            background: #fef2f2;
+            border: 1px solid #fecaca;
+            border-radius: 6px;
+            padding: 0.75rem 1rem;
+            margin-bottom: 1rem;
+            color: var(--danger);
+            font-size: 0.9rem;
+            display: none;
+        }
+
+        .errors ul {
+            margin: 0;
+            padding-left: 1.25rem;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            overflow: hidden;
+        }
+
+        th, td {
+            padding: 0.65rem 1rem;
+            text-align: left;
+        }
+
+        th {
+            background: #f3f4f6;
+            font-size: 0.8rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: var(--text-muted);
+        }
+
+        tr:nth-child(even) td { background: #f9fafb; }
+        tr:hover td { background: #eff6ff; }
+
+        td .actions {
+            display: flex;
+            gap: 0.4rem;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 2rem;
+            color: var(--text-muted);
+        }
+
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.4);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .modal-overlay.active { display: flex; }
+
+        .modal {
+            background: var(--card);
+            border-radius: 10px;
+            padding: 1.5rem;
+            width: 90%;
+            max-width: 420px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.15);
+        }
+
+        .modal h2 {
+            font-size: 1.1rem;
+            margin-bottom: 1rem;
+        }
+
+        .modal .form-group {
+            margin-bottom: 0.75rem;
+        }
+
+        .modal input { width: 100%; }
+
+        .modal-actions {
+            display: flex;
+            gap: 0.5rem;
+            justify-content: flex-end;
+            margin-top: 1rem;
+        }
+
+        @media (max-width: 640px) {
+            .form-row {
+                flex-direction: column;
+                align-items: stretch;
+            }
+
+            .btn { width: 100%; }
+
+            th, td { padding: 0.5rem 0.6rem; font-size: 0.85rem; }
+
+            td .actions { flex-direction: column; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Products</h1>
+
+        <div class="errors" id="errors"></div>
+
+        <div class="form-section">
+            <h2>Add Product</h2>
+            <form id="create-form" class="form-row">
+                <div class="form-group">
+                    <label for="name">Name</label>
+                    <input type="text" id="name" placeholder="Product name" required>
+                </div>
+                <div class="form-group">
+                    <label for="price">Price</label>
+                    <input type="number" id="price" placeholder="0.00" step="0.01" min="0.01" required>
+                </div>
+                <button type="submit" class="btn btn-primary">Add</button>
+            </form>
+        </div>
+
+        <div id="products-table"></div>
+    </div>
+
+    <div class="modal-overlay" id="edit-modal">
+        <div class="modal">
+            <h2>Edit Product</h2>
+            <input type="hidden" id="edit-id">
+            <div class="form-group">
+                <label for="edit-name">Name</label>
+                <input type="text" id="edit-name" required>
+            </div>
+            <div class="form-group">
+                <label for="edit-price">Price</label>
+                <input type="number" id="edit-price" step="0.01" min="0.01" required>
+            </div>
+            <div class="modal-actions">
+                <button class="btn btn-cancel" onclick="closeEditModal()">Cancel</button>
+                <button class="btn btn-primary" onclick="saveEdit()">Save</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let products = [];
+
+        function escapeHtml(str) {
+            const div = document.createElement('div');
+            div.textContent = str;
+            return div.innerHTML;
+        }
+
+        function showErrors(errors) {
+            const el = document.getElementById('errors');
+            if (Array.isArray(errors)) {
+                el.innerHTML = '<ul>' + errors.map(e => '<li>' + escapeHtml(e) + '</li>').join('') + '</ul>';
+            } else {
+                el.innerHTML = escapeHtml(String(errors));
+            }
+            el.style.display = 'block';
+        }
+
+        function clearErrors() {
+            const el = document.getElementById('errors');
+            el.innerHTML = '';
+            el.style.display = 'none';
+        }
+
+        function renderTable() {
+            const container = document.getElementById('products-table');
+
+            if (products.length === 0) {
+                container.innerHTML = '<div class="empty-state">No products yet. Add one above.</div>';
+                return;
+            }
+
+            let html = '<table><thead><tr>' +
+                '<th>ID</th><th>Name</th><th>Price</th><th>Created</th><th>Actions</th>' +
+                '</tr></thead><tbody>';
+
+            for (const p of products) {
+                html += '<tr>' +
+                    '<td>' + escapeHtml(String(p.id)) + '</td>' +
+                    '<td>' + escapeHtml(p.name) + '</td>' +
+                    '<td>$' + escapeHtml(parseFloat(p.price).toFixed(2)) + '</td>' +
+                    '<td>' + escapeHtml(p.created_at) + '</td>' +
+                    '<td><div class="actions">' +
+                    '<button class="btn btn-primary btn-sm" onclick="openEditModal(' + p.id + ')">Edit</button>' +
+                    '<button class="btn btn-danger btn-sm" onclick="deleteProduct(' + p.id + ')">Delete</button>' +
+                    '</div></td>' +
+                    '</tr>';
+            }
+
+            html += '</tbody></table>';
+            container.innerHTML = html;
+        }
+
+        async function fetchProducts() {
+            try {
+                const res = await fetch('/graphql', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        query: '{ products { id name price created_at } }'
+                    })
+                });
+                const json = await res.json();
+                products = json.data?.products || [];
+                renderTable();
+            } catch (err) {
+                showErrors('Failed to load products');
+            }
+        }
+
+        document.getElementById('create-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            clearErrors();
+
+            const name = document.getElementById('name').value.trim();
+            const price = parseFloat(document.getElementById('price').value);
+
+            try {
+                const res = await fetch('/products', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ name, price })
+                });
+
+                const json = await res.json();
+
+                if (!res.ok) {
+                    showErrors(json.errors || json.error || 'Failed to create product');
+                    return;
+                }
+
+                document.getElementById('name').value = '';
+                document.getElementById('price').value = '';
+                await fetchProducts();
+            } catch (err) {
+                showErrors('Failed to create product');
+            }
+        });
+
+        function openEditModal(id) {
+            const product = products.find(p => p.id === id);
+            if (!product) return;
+
+            document.getElementById('edit-id').value = id;
+            document.getElementById('edit-name').value = product.name;
+            document.getElementById('edit-price').value = parseFloat(product.price);
+            document.getElementById('edit-modal').classList.add('active');
+        }
+
+        function closeEditModal() {
+            document.getElementById('edit-modal').classList.remove('active');
+        }
+
+        async function saveEdit() {
+            clearErrors();
+            const id = document.getElementById('edit-id').value;
+            const name = document.getElementById('edit-name').value.trim();
+            const price = parseFloat(document.getElementById('edit-price').value);
+
+            try {
+                const res = await fetch('/products/' + id, {
+                    method: 'PUT',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ name, price })
+                });
+
+                const json = await res.json();
+
+                if (!res.ok) {
+                    showErrors(json.errors || json.error || 'Failed to update product');
+                    return;
+                }
+
+                closeEditModal();
+                await fetchProducts();
+            } catch (err) {
+                showErrors('Failed to update product');
+            }
+        }
+
+        async function deleteProduct(id) {
+            if (!confirm('Delete this product?')) return;
+            clearErrors();
+
+            try {
+                const res = await fetch('/products/' + id, { method: 'DELETE' });
+
+                if (!res.ok) {
+                    const json = await res.json();
+                    showErrors(json.error || 'Failed to delete product');
+                    return;
+                }
+
+                await fetchProducts();
+            } catch (err) {
+                showErrors('Failed to delete product');
+            }
+        }
+
+        fetchProducts();
+    </script>
+</body>
+</html>

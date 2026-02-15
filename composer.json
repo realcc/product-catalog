@@ -1,0 +1,37 @@
+{
+    "name": "app/product-catalog",
+    "description": "Product Catalog API with REST and GraphQL endpoints",
+    "type": "project",
+    "require": {
+        "php": ">=8.4",
+        "slim/slim": "^4.14",
+        "slim/psr7": "^1.7",
+        "webonyx/graphql-php": "^15.0"
+    },
+    "require-dev": {
+        "phpunit/phpunit": "^11.0",
+        "friendsofphp/php-cs-fixer": "^3.0",
+        "phpstan/phpstan": "^2.0"
+    },
+    "autoload": {
+        "psr-4": {
+            "App\\": "src/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "Tests\\": "tests/"
+        }
+    },
+    "scripts": {
+        "test": "phpunit",
+        "lint": "php-cs-fixer fix --dry-run --diff",
+        "lint:fix": "php-cs-fixer fix",
+        "analyse": "phpstan analyse",
+        "check": [
+            "@lint",
+            "@analyse",
+            "@test"
+        ]
+    }
+}
